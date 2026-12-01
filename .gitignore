@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+
+# 构建产物（用 GitHub Releases 分发，不入库）
+dist/
+out/
+*.zip
+
+# 编辑器
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
