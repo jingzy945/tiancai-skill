@@ -1,0 +1,5 @@
+# 统一换行符，避免 Windows / macOS 之间 checkout 后内容哈希漂移
+* text=auto eol=lf
+*.py  text eol=lf
+*.md  text eol=lf
+*.zip binary
