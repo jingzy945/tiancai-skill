@@ -5,7 +5,7 @@
 用法:
     python install.py              # 安装/更新到所有可自动安装的工具
     python install.py --check      # 只比对差异，不写入任何文件
-    python install.py --only trae  # 只装某一个: workbuddy / trae / opencode
+    python install.py --only trae  # 只装某一个: workbuddy / trae / opencode / doubao
 
 关于 DuMate：它的技能是**云端下发**的，本地手工放进去的目录会在同步时被清理
 （global/data/skills 是服务端镜像；ctx 下两份索引文件同样由云端重写）。
@@ -91,10 +91,30 @@ def target_opencode() -> Path | None:
     return root / NAME if root.is_dir() else None
 
 
+def target_doubao() -> Path | None:
+    """豆包桌面版的用户技能目录。
+
+    豆包目录结构（实测）：
+      %LOCALAPPDATA%\\Doubao\\User Data\\<Profile>\\.doubao\\agent_mode\\workspace\\.user_skills\\
+    其中 .skills/ 是官方技能（云端下发，勿写），.user_skills/ 是用户技能，
+    由豆包的 watcher 监听并走「校验 → 上传 → SYNCED_SKILL」流程，所以本地写入有效。
+    目录不存在时返回 None（没装豆包 / 没进过 Agent 模式）。
+    """
+    base = Path(os.environ.get("LOCALAPPDATA", HOME)) / "Doubao" / "User Data"
+    if not base.is_dir():
+        return None
+    candidates = sorted(base.glob("*/.doubao/agent_mode/workspace/.user_skills"))
+    for d in candidates:
+        if d.is_dir():
+            return d / NAME
+    return None
+
+
 TARGETS = {
     "workbuddy": ("WorkBuddy", target_workbuddy),
     "trae": ("Trae CN", target_trae),
     "opencode": ("opencode CLI", target_opencode),
+    "doubao": ("豆包桌面版", target_doubao),
 }
 
 
